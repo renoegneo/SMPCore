@@ -3,8 +3,21 @@ prefix: "<gray>[<gold>SMP</gold>]</gray> "
 income:
   received: "<green>+<amount> coins for active gameplay.</green>"
   actionbar: "<gold>+<amount> coins</gold>"
+  received-with-bonus: "<green>+<amount> coins for active gameplay <gray>(+<bonus> from the casino fund)</gray>.</green>"
+  actionbar-with-bonus: "<gold>+<amount> <gray>(+<bonus> fund)</gray> coins</gold>"
 errors:
   economy-missing: "<red>Economy is unavailable; please contact an administrator.</red>"
   no-permission: "<red>You do not have permission to execute this command.</red>"
+  invalid-number: "<red>Invalid number: <value></red>"
 admin:
   reloaded: "<green>Configs reloaded.</green>"
+  usage: "<yellow>Usage: /smpcore reload | fund [status] | fund round [bet] [payout] [game] | fund reset confirm</yellow>"
+fund:
+  status-header: "<gold>Casino fund</gold>"
+  status-balance: "<gray>Balance: <white><balance></white> (earned <earned>, drained by wins <drained>, forgiven <forgiven>)</gray>"
+  status-bonuses: "<gray>Bonuses paid: <white><paid></white> in <count> payouts</gray>"
+  status-totals: "<gray>Rounds: <white><rounds></white>, turnover <turnover>, payouts <payouts>, observed RTP <rtp>%</gray>"
+  status-game: "<gray> - <white><game></white>: rounds <rounds>, turnover <turnover>, payouts <payouts>, RTP <rtp>%</gray>"
+  round-recorded: "<green>Round recorded. Fund balance: <balance></green>"
+  reset-confirm: "<yellow>This zeroes the fund and all counters. Run: /smpcore fund reset confirm</yellow>"
+  reset-done: "<green>Fund and counters reset.</green>"

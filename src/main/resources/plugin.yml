@@ -5,7 +5,7 @@ main: com.maxut.smpcore.SmpCorePlugin
 api-version: '26.3'
 load: POSTWORLD
 
-softdepend: [Essentials, Vault]
+softdepend: [Essentials, Vault, CasinoLiric]
 
 commands:
   smpcore:

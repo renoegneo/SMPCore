@@ -22,7 +22,7 @@ public final class HourlyIncomeModule {
         this.dataStore = dataStore;
         this.afkProvider = afkProvider;
         setupEconomy();
-        this.timerService = new TimerService(plugin, dataStore, afkProvider, economy);
+        this.timerService = new TimerService(plugin, dataStore, afkProvider, economy, plugin.getFundService());
     }
 
     private void setupEconomy() {

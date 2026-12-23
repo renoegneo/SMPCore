@@ -4,6 +4,7 @@ import com.maxut.smpcore.SmpCorePlugin;
 import com.maxut.smpcore.config.MessageService;
 import com.maxut.smpcore.afk.AfkProvider;
 import com.maxut.smpcore.storage.PlayerDataStore;
+import com.maxut.smpcore.fund.FundService;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.milkbowl.vault.economy.Economy;
@@ -13,6 +14,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.Locale;
 
 public final class TimerService {
 
@@ -22,12 +24,14 @@ public final class TimerService {
     private final Economy economy;
     private ScheduledTask task;
     private long lastTickTime;
+    private final FundService fundService;
 
-    public TimerService(SmpCorePlugin plugin, PlayerDataStore dataStore, AfkProvider afkProvider, Economy economy) {
+    public TimerService(SmpCorePlugin plugin, PlayerDataStore dataStore, AfkProvider afkProvider, Economy economy, FundService fundService) {
         this.plugin = plugin;
         this.dataStore = dataStore;
         this.afkProvider = afkProvider;
         this.economy = economy;
+        this.fundService = fundService;
     }
 
     public void start() {
@@ -86,24 +90,24 @@ public final class TimerService {
         List<String> disabledWorlds = plugin.getConfig().getStringList("modules.income.disabled-worlds");
 
 
+        List<Player> eligible = new java.util.ArrayList<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            // Игнорируем игроков в отключенных мирах
-            if (disabledWorlds.contains(player.getWorld().getName())) {
-                continue;
-            }
+            if (disabledWorlds.contains(player.getWorld().getName())) continue;
+            if (afkProvider.isAfk(player)) continue;
+            eligible.add(player);
+        }
+        int eligibleCount = eligible.size();
 
-            // Игнорируем AFK игроков
-            if (afkProvider.isAfk(player)) {
-                continue;
-            }
-
+        for (Player player : eligible) {
             UUID uuid = player.getUniqueId();
             dataStore.addSeconds(uuid, deltaSeconds);
             long totalSeconds = dataStore.getSeconds(uuid);
 
             while (totalSeconds >= payoutInterval && economy != null) {
-                EconomyResponse response = economy.depositPlayer(player, rewardAmount);
+                double bonus = fundService.takeBonus(eligibleCount);
+                EconomyResponse response = economy.depositPlayer(player, rewardAmount + bonus);
                 if (!response.transactionSuccess()) {
+                    fundService.giveBack(bonus);
                     plugin.getLogger().warning("Could not pay income to " + player.getName() + ": " + response.errorMessage);
                     break;
                 }
@@ -114,10 +118,23 @@ public final class TimerService {
                 String amountStr = String.valueOf((int) rewardAmount);
                 MessageService messages = plugin.getMessageService();
 
-                if ("chat".equalsIgnoreCase(notifyType)) {
-                    messages.send(player, "income.received", Placeholder.parsed("amount", amountStr));
-                } else if ("actionbar".equalsIgnoreCase(notifyType)) {
-                    player.sendActionBar(messages.getWithoutPrefix("income.actionbar", Placeholder.parsed("amount", amountStr)));
+                if (bonus > 0.0) {
+                    String bonusStr = String.format(Locale.ROOT, "%.2f", bonus);
+                    if ("chat".equalsIgnoreCase(notifyType)) {
+                        messages.send(player, "income.received-with-bonus",
+                                Placeholder.parsed("amount", amountStr),
+                                Placeholder.parsed("bonus", bonusStr));
+                    } else if ("actionbar".equalsIgnoreCase(notifyType)) {
+                        player.sendActionBar(messages.getWithoutPrefix("income.actionbar-with-bonus",
+                                Placeholder.parsed("amount", amountStr),
+                                Placeholder.parsed("bonus", bonusStr)));
+                    }
+                } else {
+                    if ("chat".equalsIgnoreCase(notifyType)) {
+                        messages.send(player, "income.received", Placeholder.parsed("amount", amountStr));
+                    } else if ("actionbar".equalsIgnoreCase(notifyType)) {
+                        player.sendActionBar(messages.getWithoutPrefix("income.actionbar", Placeholder.parsed("amount", amountStr)));
+                    }
                 }
             }
         }

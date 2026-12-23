@@ -12,12 +12,15 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly(files("libs/CasinoLiric.jar"))
     compileOnly("net.essentialsx:EssentialsX:2.20.1") {
         isTransitive = false
     }
     compileOnly("com.github.MilkBowl:VaultAPI:1.7") { // <--- Добавь эту зависимость
         isTransitive = false
     }
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 }
 
 java {
@@ -42,4 +45,8 @@ tasks {
 }
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

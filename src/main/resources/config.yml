@@ -9,6 +9,12 @@ afk:
   mode: essentials            # essentials | none (none counts AFK time too)
 
 modules:
+  fund:
+    enabled: true          # ручка: включить фонд казино (счёт раундов + бонусы к доходу)
+    share-of-net: 0.20     # ручка: s, доля реальной прибыли казино, идущая в фонд (0..1)
+    drain-payouts: 2       # ручка: K, за сколько выплат каждого игрока фонд «раздаётся» (>= 1, можно дробное)
+    min-split: 3           # ручка: m, делим бонус минимум на стольких игроков, даже если онлайн меньше (>= 1)
+    min-bonus: 0.01        # ручка: бонус меньше этой суммы не выдаётся (>= 0.01)
   income:
     enabled: true
     interval-seconds: 1800       # how often to give players income (30 min = 1800 s) - это моё значение "по кайфу"
