@@ -54,4 +54,8 @@ public final class HourlyIncomeModule {
         timerService.start();
         plugin.getLogger().info("HourlyIncomeModule settings reloaded.");
     }
+
+    public Economy getEconomy() {
+        return economy;
+    }
 }

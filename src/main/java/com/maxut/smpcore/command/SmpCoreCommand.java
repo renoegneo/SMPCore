@@ -10,6 +10,7 @@ import org.bukkit.command.TabCompleter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +43,7 @@ public final class SmpCoreCommand implements CommandExecutor, TabCompleter {
                 plugin.getLossAlertService().clearConfigWarnings();
                 plugin.getLossAlertService().validateConfig();
             }
+            if (plugin.getBuyerModule() != null) plugin.getBuyerModule().reload();
             plugin.startAutosave();
 
             plugin.getMessageService().send(sender, "admin.reloaded");
@@ -65,6 +67,10 @@ public final class SmpCoreCommand implements CommandExecutor, TabCompleter {
                 }
                 return true;
             }
+        }
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("shopkeeper")) {
+            return plugin.getBuyerModule().command().execute(sender, Arrays.copyOfRange(args, 1, args.length));
         }
 
         plugin.getMessageService().send(sender, "admin.usage");
@@ -141,12 +147,14 @@ public final class SmpCoreCommand implements CommandExecutor, TabCompleter {
         List<String> result = new ArrayList<>();
         if (!sender.hasPermission("smpcore.admin")) return result;
         if (args.length == 1) {
-            addStarts(result, args[0], "reload", "fund");
+            addStarts(result, args[0], "reload", "fund", "shopkeeper");
         } else if (args.length == 2 && args[0].equalsIgnoreCase("fund")) {
             addStarts(result, args[1], "status", "round", "reset");
         } else if (args.length == 3 && args[0].equalsIgnoreCase("fund")
                 && args[1].equalsIgnoreCase("reset")) {
             addStarts(result, args[2], "confirm");
+        } else if (args.length >= 2 && args[0].equalsIgnoreCase("shopkeeper")) {
+            return plugin.getBuyerModule().command().complete(Arrays.copyOfRange(args, 1, args.length));
         }
         return result;
     }

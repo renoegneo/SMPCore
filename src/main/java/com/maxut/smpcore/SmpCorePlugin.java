@@ -6,6 +6,7 @@ import com.maxut.smpcore.afk.NoAfkProvider;
 import com.maxut.smpcore.adminmode.AdminModeService;
 import com.maxut.smpcore.adminmode.EssentialsVanishHook;
 import com.maxut.smpcore.adminmode.VanishController;
+import com.maxut.smpcore.buyer.BuyerModule;
 import com.maxut.smpcore.config.MessageService;
 import com.maxut.smpcore.module.HourlyIncomeModule;
 import com.maxut.smpcore.storage.PlayerDataStore;
@@ -26,6 +27,7 @@ public final class SmpCorePlugin extends JavaPlugin {
     private FundService fundService;
     private LossAlertService lossAlertService;
     private AdminModeService adminModeService;
+    private BuyerModule buyerModule;
     private ScheduledTask autosaveTask;
 
     @Override
@@ -80,6 +82,9 @@ public final class SmpCorePlugin extends JavaPlugin {
             getLogger().info("CasinoLiric not found; casino fund will stay empty.");
         }
 
+        this.buyerModule = new BuyerModule(this);
+        this.buyerModule.enable();
+
         startAutosave();
 
         // 5. Команды
@@ -102,6 +107,9 @@ public final class SmpCorePlugin extends JavaPlugin {
         stopAutosave();
         if (adminModeService != null) {
             adminModeService.disableOnlineModes();
+        }
+        if (buyerModule != null) {
+            buyerModule.disable();
         }
         if (hourlyIncomeModule != null) {
             hourlyIncomeModule.disable();
@@ -138,6 +146,10 @@ public final class SmpCorePlugin extends JavaPlugin {
 
     public AdminModeService getAdminModeService() {
         return adminModeService;
+    }
+
+    public BuyerModule getBuyerModule() {
+        return buyerModule;
     }
 
     public void startAutosave() {
