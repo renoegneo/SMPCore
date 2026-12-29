@@ -3,6 +3,9 @@ package com.maxut.smpcore;
 import com.maxut.smpcore.afk.AfkProvider;
 import com.maxut.smpcore.afk.EssentialsAfkProvider;
 import com.maxut.smpcore.afk.NoAfkProvider;
+import com.maxut.smpcore.adminmode.AdminModeService;
+import com.maxut.smpcore.adminmode.EssentialsVanishHook;
+import com.maxut.smpcore.adminmode.VanishController;
 import com.maxut.smpcore.config.MessageService;
 import com.maxut.smpcore.module.HourlyIncomeModule;
 import com.maxut.smpcore.storage.PlayerDataStore;
@@ -22,6 +25,7 @@ public final class SmpCorePlugin extends JavaPlugin {
     private HourlyIncomeModule hourlyIncomeModule;
     private FundService fundService;
     private LossAlertService lossAlertService;
+    private AdminModeService adminModeService;
     private ScheduledTask autosaveTask;
 
     @Override
@@ -41,13 +45,25 @@ public final class SmpCorePlugin extends JavaPlugin {
         this.lossAlertService = new LossAlertService(this);
         this.lossAlertService.validateConfig();
 
+        VanishController vanishController = null;
+        if (getServer().getPluginManager().isPluginEnabled("Essentials")) {
+            vanishController = EssentialsVanishHook.create();
+        }
+        this.adminModeService = new AdminModeService(this, vanishController);
+        this.adminModeService.load();
+        getServer().getPluginManager().registerEvents(adminModeService, this);
+
         // 3. AFK Провайдер
         String afkMode = getConfig().getString("afk.mode", "none");
         AfkProvider afkProvider;
-        if ("essentials".equalsIgnoreCase(afkMode)) {
+        if ("essentials".equalsIgnoreCase(afkMode)
+                && getServer().getPluginManager().isPluginEnabled("Essentials")) {
             afkProvider = new EssentialsAfkProvider();
         } else {
             afkProvider = new NoAfkProvider();
+            if ("essentials".equalsIgnoreCase(afkMode)) {
+                getLogger().warning("Essentials is not available; AFK checks are disabled.");
+            }
         }
 
 
@@ -73,6 +89,10 @@ public final class SmpCorePlugin extends JavaPlugin {
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         }
+        org.bukkit.command.PluginCommand adminModeCommand = getCommand("adminmode");
+        if (adminModeCommand != null) {
+            adminModeCommand.setExecutor(adminModeService);
+        }
 
         getLogger().info("SmpCore has been successfully enabled!");
     }
@@ -80,6 +100,9 @@ public final class SmpCorePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         stopAutosave();
+        if (adminModeService != null) {
+            adminModeService.disableOnlineModes();
+        }
         if (hourlyIncomeModule != null) {
             hourlyIncomeModule.disable();
         }
@@ -111,6 +134,10 @@ public final class SmpCorePlugin extends JavaPlugin {
 
     public LossAlertService getLossAlertService() {
         return lossAlertService;
+    }
+
+    public AdminModeService getAdminModeService() {
+        return adminModeService;
     }
 
     public void startAutosave() {

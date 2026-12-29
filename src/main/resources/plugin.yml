@@ -12,8 +12,13 @@ commands:
     description: Main plugin command
     permission: smpcore.admin
     aliases: [smp]
+  adminmode:
+    description: Toggle SmpCore administrator mode
 
 permissions:
   smpcore.admin:
     description: Grants full access to SmpCore administration
     default: op
+  smpcore.adminmode:
+    description: Allows eligible players to enter SmpCore administrator mode
+    default: false

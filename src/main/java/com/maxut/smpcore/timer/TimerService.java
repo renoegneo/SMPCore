@@ -92,6 +92,7 @@ public final class TimerService {
 
         List<Player> eligible = new java.util.ArrayList<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
+            if (plugin.getAdminModeService().isInAdminMode(player.getUniqueId())) continue;
             if (disabledWorlds.contains(player.getWorld().getName())) continue;
             if (afkProvider.isAfk(player)) continue;
             eligible.add(player);

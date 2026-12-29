@@ -25,3 +25,12 @@ fund:
   reset-done: "<green>Fund and counters reset.</green>"
 casino:
   loss-alert: "<yellow><white><player></white> просадил <red><amount></red> монет в казино!</yellow>"
+adminmode:
+  enabled: "<green>Режим администратора включён.</green>"
+  disabled: "<green>Режим администратора выключен.</green>"
+  denied: "<red>У вас нет доступа к режиму администратора.</red>"
+  disabled-config: "<red>Режим администратора отключён в конфигурации.</red>"
+  player-only: "<red>Эту команду может использовать только игрок.</red>"
+  essentials-missing: "<red>Для режима администратора требуется EssentialsX.</red>"
+  recovered: "<yellow>Ваше состояние восстановлено после сбоя сервера.</yellow>"
+  error: "<red>Не удалось безопасно изменить режим администратора. Обратитесь к администратору.</red>"
