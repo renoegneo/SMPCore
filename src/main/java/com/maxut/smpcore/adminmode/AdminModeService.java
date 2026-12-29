@@ -180,6 +180,15 @@ public final class AdminModeService implements Listener, CommandExecutor {
 
     private void restorePlayer(Player player, Snapshot snapshot) {
         player.closeInventory();
+        // ваниш выключаем, пока игрок ещё OP: иначе Essentials не снимет невидимость
+        if (vanishController != null) {
+            try {
+                vanishController.setVanished(player, snapshot.wasVanished);
+            } catch (RuntimeException e) {
+                // ошибка ваниша не должна помешать снять OP
+                plugin.getLogger().log(Level.WARNING, "Could not restore vanish for " + player.getName(), e);
+            }
+        }
         player.setOp(false);
         if (snapshot.separateInventory) clearInventory(player);
 
@@ -200,12 +209,6 @@ public final class AdminModeService implements Listener, CommandExecutor {
                     snapshot.x, snapshot.y, snapshot.z, snapshot.yaw, snapshot.pitch))) {
                 plugin.getLogger().warning("Could not restore location for " + player.getName());
             }
-        }
-        if (vanishController != null) {
-            vanishController.setVanished(player, snapshot.wasVanished);
-        } else if (snapshot.wasVanished) {
-            plugin.getLogger().warning("Could not restore vanish state for " + player.getName()
-                    + " because Essentials is unavailable.");
         }
         player.setOp(snapshot.wasOp);
         player.saveData();
