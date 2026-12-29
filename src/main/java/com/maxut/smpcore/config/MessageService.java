@@ -41,6 +41,10 @@ public final class MessageService {
     }
 
     public Component get(String key, TagResolver... placeholders) {
+        return getWithPrefixKey(key, "prefix", placeholders);
+    }
+
+    public Component getWithPrefixKey(String key, String prefixKey, TagResolver... placeholders) {
         if (file == null) {
             return MM.deserialize("<red>[config not loaded]</red>");
         }
@@ -49,23 +53,19 @@ public final class MessageService {
         if (raw == null) {
             return MM.deserialize("<red>[no message: " + key + "]</red>");
         }
-        String prefix = file.getString("prefix", "");
+        String prefix = prefixKey == null ? "" : file.getString(prefixKey, "");
         return MM.deserialize(prefix + raw, placeholders);
     }
 
     public Component getWithoutPrefix(String key, TagResolver... placeholders) {
-        if (file == null) {
-            return MM.deserialize("<red>[config not loaded]</red>");
-        }
-
-        String raw = file.getString(key);
-        if (raw == null) {
-            return MM.deserialize("<red>[no message: " + key + "]</red>");
-        }
-        return MM.deserialize(raw, placeholders);
+        return getWithPrefixKey(key, null, placeholders);
     }
 
     public void send(CommandSender to, String key, TagResolver... placeholders) {
         to.sendMessage(get(key, placeholders));
+    }
+
+    public void sendWithPrefixKey(CommandSender to, String key, String prefixKey, TagResolver... placeholders) {
+        to.sendMessage(getWithPrefixKey(key, prefixKey, placeholders));
     }
 }

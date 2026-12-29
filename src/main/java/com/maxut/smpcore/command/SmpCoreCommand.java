@@ -38,6 +38,10 @@ public final class SmpCoreCommand implements CommandExecutor, TabCompleter {
                 plugin.getFundService().clearConfigWarnings();
                 plugin.getFundService().validateConfig();
             }
+            if (plugin.getLossAlertService() != null) {
+                plugin.getLossAlertService().clearConfigWarnings();
+                plugin.getLossAlertService().validateConfig();
+            }
             plugin.startAutosave();
 
             plugin.getMessageService().send(sender, "admin.reloaded");
@@ -108,6 +112,7 @@ public final class SmpCoreCommand implements CommandExecutor, TabCompleter {
             }
             String game = args.length >= 5 ? args[4] : "test";
             plugin.getFundService().recordRound(game, null, bet, payout);
+            plugin.getLossAlertService().alertIfLargeLoss(sender.getName(), bet, payout);
             plugin.getMessageService().send(sender, "fund.round-recorded",
                     Placeholder.parsed("balance", format(plugin.getFundService().ledger().balance())));
         } catch (NumberFormatException e) {

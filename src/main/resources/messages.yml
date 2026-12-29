@@ -1,9 +1,11 @@
 prefix: "<gray>[<gold>SMP</gold>]</gray> "
+fund-prefix: "<gray>[<gold>Казино Фонд</gold>]</gray> "
+casino-prefix: "<gray>[<gold>Казино</gold>]</gray> "
 
 income:
   received: "<green>+<amount> coins for active gameplay.</green>"
   actionbar: "<gold>+<amount> coins</gold>"
-  received-with-bonus: "<green>+<amount> coins for active gameplay <gray>(+<bonus> from the casino fund)</gray>.</green>"
+  fund-bonus: "<green>С проигранных ставок вам дополнительно начислено <bonus> монет.</green>"
   actionbar-with-bonus: "<gold>+<amount> <gray>(+<bonus> fund)</gray> coins</gold>"
 errors:
   economy-missing: "<red>Economy is unavailable; please contact an administrator.</red>"
@@ -21,3 +23,5 @@ fund:
   round-recorded: "<green>Round recorded. Fund balance: <balance></green>"
   reset-confirm: "<yellow>This zeroes the fund and all counters. Run: /smpcore fund reset confirm</yellow>"
   reset-done: "<green>Fund and counters reset.</green>"
+casino:
+  loss-alert: "<yellow><white><player></white> просадил <red><amount></red> монет в казино!</yellow>"

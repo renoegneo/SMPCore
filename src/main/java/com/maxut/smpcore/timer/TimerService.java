@@ -121,9 +121,9 @@ public final class TimerService {
                 if (bonus > 0.0) {
                     String bonusStr = String.format(Locale.ROOT, "%.2f", bonus);
                     if ("chat".equalsIgnoreCase(notifyType)) {
-                        messages.send(player, "income.received-with-bonus",
-                                Placeholder.parsed("amount", amountStr),
-                                Placeholder.parsed("bonus", bonusStr));
+                        messages.send(player, "income.received", Placeholder.parsed("amount", amountStr));
+                        messages.sendWithPrefixKey(player, "income.fund-bonus", "fund-prefix",
+                                Placeholder.unparsed("bonus", bonusStr));
                     } else if ("actionbar".equalsIgnoreCase(notifyType)) {
                         player.sendActionBar(messages.getWithoutPrefix("income.actionbar-with-bonus",
                                 Placeholder.parsed("amount", amountStr),

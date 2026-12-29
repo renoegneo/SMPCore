@@ -10,6 +10,7 @@ import com.maxut.smpcore.storage.YamlPlayerDataStore;
 import com.maxut.smpcore.command.SmpCoreCommand;
 import com.maxut.smpcore.fund.CasinoHook;
 import com.maxut.smpcore.fund.FundService;
+import com.maxut.smpcore.fund.LossAlertService;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -20,6 +21,7 @@ public final class SmpCorePlugin extends JavaPlugin {
     private MessageService messageService;
     private HourlyIncomeModule hourlyIncomeModule;
     private FundService fundService;
+    private LossAlertService lossAlertService;
     private ScheduledTask autosaveTask;
 
     @Override
@@ -36,6 +38,8 @@ public final class SmpCorePlugin extends JavaPlugin {
         this.fundService = new FundService(this);
         this.fundService.load();
         this.fundService.validateConfig();
+        this.lossAlertService = new LossAlertService(this);
+        this.lossAlertService.validateConfig();
 
         // 3. AFK Провайдер
         String afkMode = getConfig().getString("afk.mode", "none");
@@ -55,7 +59,7 @@ public final class SmpCorePlugin extends JavaPlugin {
         this.hourlyIncomeModule.enable();
 
         if (getServer().getPluginManager().isPluginEnabled("CasinoLiric")) {
-            CasinoHook.register(this, fundService);
+            CasinoHook.register(this, fundService, lossAlertService);
         } else {
             getLogger().info("CasinoLiric not found; casino fund will stay empty.");
         }
@@ -103,6 +107,10 @@ public final class SmpCorePlugin extends JavaPlugin {
 
     public FundService getFundService() {
         return fundService;
+    }
+
+    public LossAlertService getLossAlertService() {
+        return lossAlertService;
     }
 
     public void startAutosave() {

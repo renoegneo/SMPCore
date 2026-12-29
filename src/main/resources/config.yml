@@ -9,6 +9,9 @@ afk:
   mode: essentials            # essentials | none (none counts AFK time too)
 
 modules:
+  loss-alert:
+    enabled: true       # ручка: включить общий алерт о крупном проигрыше в казино
+    min-loss: 1000      # ручка: минимальный проигрыш за один раунд для алерта (> 0)
   fund:
     enabled: true          # ручка: включить фонд казино (счёт раундов + бонусы к доходу)
     share-of-net: 0.20     # ручка: s, доля реальной прибыли казино, идущая в фонд (0..1)
